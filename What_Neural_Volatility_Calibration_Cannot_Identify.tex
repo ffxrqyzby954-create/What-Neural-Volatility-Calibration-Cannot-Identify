@@ -1,0 +1,254 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\ifdefined\pdfglyphtounicode
+\IfFileExists{glyphtounicode-cmr.tex}{\input{glyphtounicode-cmr.tex}}{}
+\pdfgentounicode=1
+\fi
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,enumitem,longtable,calc}
+\usepackage{xspace}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=2pt,topsep=5pt}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks[2]
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\ri}{\operatorname{ri}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\co}{\preceq_{\mathrm{cx}}}
+\newcommand{\MM}{\mathcal M}
+\newcommand{\SSM}{\mathcal S}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\res}{\mathbin{\upharpoonright}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\NWZ}{Nutz, Wang and Zhang\xspace}
+\newcommand{\sectiontitle}[1]{\section{#1}}
+\newcommand{\AW}{\mathcal{AW}_1}
+
+\newcommand{\FF}{\mathcal F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\W}{\mathcal W}
+\newcommand{\ReLU}{\operatorname{ReLU}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\QV}{\langle\log S\rangle}
+\newcommand{\dtv}{d_{\mathrm{TV}}}
+\newcommand{\ww}{\omega}
+\hypersetup{pdfauthor={Zhouding Liu},pdftitle={What Neural Volatility Calibration Cannot Identify}}
+\title{What Neural Volatility Calibration Cannot Identify}
+\author{Zhouding Liu}
+\date{December 22, 2026. Preliminary Research Draft --- Version 1.0}
+\subjclass[2020]{Primary 91G20, 60H10. Secondary 60G44, 62P05}
+\keywords{Neural stochastic differential equation, calibration, model risk, stochastic volatility, realized variance}
+\begin{document}
+\begin{abstract}
+Fix $k$ and any finite menu of bounded Borel path claims. Two martingale models with two latent factors, deterministic initial states and bounded positive ReLU volatility can price the entire menu identically and have the same joint stock laws at every choice of $k$ dates. Their continuous price laws are mutually singular and a bounded Lipschitz claim at $k+1$ dates distinguishes them. In fact, deleting any one of $k+1$ specific time intervals makes the remaining path laws identical. We couple the models by interchanging the log returns of two half intervals. This also preserves conditional prices at dates outside the deleted interval in the stock filtration. A partition of one latent scale permits exact matching of the additional claims.
+\end{abstract}
+\maketitle
+
+\section{The observation problem}
+
+Suppose a calibration specifies all vanilla prices, all forward-start prices and even the joint distribution of prices at any two dates. Would a finite set of additional path-dependent quotes then remove the ambiguity within a two-factor neural volatility model? We prove a negative answer and identify the first monitoring order at which the models can differ.
+
+Use zero rates, horizon one and the system
+\begin{equation}\label{eq:model}
+ \dd Y_t=g(t)\dd B_t,\qquad
+ \dd S_t=S_t\sigma(t,Y_t)\dd W_t,\qquad
+ Y_0=0\in\R^2,\quad S_0=1 .
+\end{equation}
+Here $B$ is planar Brownian motion, $W$ is independent scalar Brownian motion and $g$ is deterministic. Both $g$ and $\sigma$ are finite feedforward networks of affine maps and $\ReLU(x)=\max(x,0)$, with a linear output layer. The stock multiplier in \eqref{eq:model} is fixed. The neural coefficient is relative volatility. We impose
+\[
+                   3/4\le \sigma\le5/4 .
+\]
+The solution is strong and unique by direct stochastic exponentiation, and $S$ is a strictly positive true martingale. Write $A_t=\int_0^t\sigma^2(r,Y_r)\dd r$ for realized variance, and use the completed natural filtration of the stock for pricing conditional claims. All circuits below are globally Lipschitz for each fixed construction. Their sizes and Lipschitz constants may depend on the calibration problem.
+
+\begin{theorem}\label{th:main}
+Let $k\ge1$, $m=k+1$, and let $\Psi_1,\ldots,\Psi_N$ be any finite list, possibly empty, of bounded Borel functions on $C([0,1],(0,\infty))$. There are two models \eqref{eq:model} with the same $g$ and disjoint open intervals $I_1,\ldots,I_m$ in $(0,1)$ such that the following hold.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The two expectations of each $\Psi_i$ agree.
+\item For every $j$, the joint law of $(S,A)$ on $[0,1]\setminus I_j$ agrees. There is a coupling for this $j$ under which both processes coincide there and the stock filtrations agree at every date there.
+\item The two continuous stock laws are mutually singular.
+\item At the $m$ midpoints of the intervals the two stock vectors have different laws. In particular some bounded nonnegative Lipschitz function of this vector has different prices.
+\end{enumerate}
+Thus the joint stock laws agree at every choice of at most $k$ dates. The models can use the same network architecture.
+\end{theorem}
+
+The intervals in (ii) may be fixed before specifying the extra claims, for instance by the equal subdivision used below. Each omitted interval has its own coupling. There is no common coupling giving all these equalities simultaneously. The additional prices in (i) are allowed to use the entire path. The proof also works for claims bounded in absolute value by a fixed polynomial in $\sup S$ and $\sup S^{-1}$, because the uniform volatility bound gives uniform moments of all such orders conditionally on the factor path.
+
+\subsection*{Background}
+Neural calibration of local stochastic volatility and price bounds under calibration are studied in \cite{CKT,GS}. Joint stock and volatility index calibration is considered, for example, in \cite{GLOW}. The earlier MathFinLib survey \cite[D50]{MF} asks about identification of neural SDE dynamics. Our example concerns ambiguity of the observable law itself even with exact data. The construction also relates to the study of processes agreeing up to a given order of finite-dimensional distributions \cite{FWY}. Our stock is a continuous martingale and neither target law is required to be Brownian. The finite number of extra constraints will be handled by an odd map on a sphere, as in the partition argument of Hobby and Rice \cite{HR}.
+
+\section{A family of volatility schedules}
+
+Divide $[0,1]$ into $m+2$ intervals of length $2d=1/(m+2)$. On the first, take a triangular $g$ vanishing at the endpoints and normalized by $\int g^2=1$. Set $g=0$ thereafter. The frozen factor $Z=Y_{2d}$ is standard planar Gaussian. The second interval will mark a label. The remaining $m$ intervals have interiors $I_j$ and midpoints $t_j$.
+
+For $0<h\le1/4$ put
+\[
+ \tau(s)=\tfrac12\max(0,\min(s/d,1-s/d)),\qquad
+ b_h(s)=\min(h,\tau(s)).
+\]
+The tent $\tau$ has height $1/4$, supported on $[0,d]$. A schedule is specified by a label $i\in\{0,\ldots,N\}$, height $h$ and signs $e_1,\ldots,e_m$. Choose distinct constants $\gamma_i\in(0,1)$, the same in both models. The baseline volatility is one. Add to it
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $b_{\gamma_i h}(s)$ on the first half of the label interval,
+\item $e_j b_h(s)$ on the first half of $I_j$ and $-e_j b_h(s)$ on the second.
+\end{enumerate}
+Here $s$ is elapsed time from the start of the corresponding half. The perturbations vanish at every joining point. All choices are functions only of the frozen factor.
+
+Define
+\[
+ c(h)=\int_0^d b_h(s)^2\dd s,\qquad
+ q(h)=2\int_0^d b_h(s)\dd s,\qquad
+ D(h)=d+c(h).
+\]
+The two integrated variances in block $j$ are $D(h)+e_jq(h)$ and $D(h)-e_jq(h)$. The variance at the end of the label interval is
+\[
+ T_i(h)=4d+c(\gamma_i h)+q(\gamma_i h).
+\]
+It is strictly increasing in $\gamma_i$ for each $h>0$. For later use,
+\begin{equation}\label{eq:clock}
+ A_{t_j}=T_i(h)+(2j-1)D(h)+e_jq(h).
+\end{equation}
+
+\begin{lemma}\label{le:odd}
+Suppose two laws have the same distribution of $(i,h)$ with $h>0$. Conditional on $(i,h)$, let the signs be uniform subject to
+\[
+ \prod_{j=1}^m e_j=\eta_i
+ \quad\text{in one model},\qquad
+ \prod_{j=1}^m e_j=-\eta_i
+ \quad\text{in the other},
+\]
+where $\eta_i=\pm1$ for every label of positive probability. Assume the schedules are independent of the price driver $W$. Then \textup{(ii)}--\textup{(iv)} of Theorem~\ref{th:main} hold.
+\end{lemma}
+
+
+\begin{proof}
+Fix $j$. Keep the label and height and reverse just $e_j$. This gives the required distribution of schedules in the second model. Couple the stock drivers by interchanging the two Brownian increment paths of length $d$ in $I_j$, leaving all other increments unchanged. These are two independent Brownian paths of the same duration, independent also of the schedules. Under this operation the log-price increment paths on these two halves are interchanged as well. Indeed each half carries its own deterministic volatility profile conditional on the schedule, and both its stochastic integral and its drift integral move with that profile.
+
+The resulting stock and the variance clock agree with their original values outside $I_j$. On log-price paths the transformation simply cuts out two consecutive increments, each recentered at zero, and concatenates them in reverse order with their internal time direction unchanged. This Borel involution and its inverse use only the stock history through $t$ whenever $t\notin I_j$, including the block endpoints. Hence the completed natural filtrations coincide at those dates.
+
+To prove singularity, the whole stock path determines $A$ almost surely. For example, quadratic sums of the log price on dyadic grids converge in probability uniformly in time. Take a single deterministic subsequence giving almost sure convergence for the mixture of the two laws and define the resulting Borel path functional arbitrarily on the exceptional set. The clock determines $h$ since a completed block has variance $2D(h)$ and $c$ is strictly increasing. It then determines $i$ from the label interval and each $e_j$ from its two half variances. Thus the two parity conditions separate the stock laws on disjoint Borel sets.
+
+We next show that the clock vector in \eqref{eq:clock} already has different laws. The event
+\begin{equation}\label{eq:detect}
+           A_{t_2}-A_{t_1}<2d
+\end{equation}
+is exactly $e_1=1,e_2=-1$. In fact the excess over $2d$ is $2c(h)+(e_2-e_1)q(h)$. The negative branch $2c(h)-2q(h)$ is strictly decreasing in $h$, since $z^2-2z$ decreases on $[0,1/4]$ and the tents increase strictly on a set of positive length. Thus on \eqref{eq:detect} the vector determines $h$, then $i$ by the first coordinate, then every sign. When $m\ge3$, the first two signs are uniform independent signs in each model and this event has probability $1/4$. When $m=2$ the sum of its two probabilities is $1/2$, since conditionally on each label one model permits this sign pair with probability $1/2$ and the other excludes it. The event together with the decoded parity consequently distinguishes the clock laws in all cases.
+
+Finally put $t_0=0$ for the next formula only. For any real frequencies $\xi_1,\ldots,\xi_m$,
+\begin{equation}\label{eq:laplace}
+ \E\exp\left(i\sum_{j=1}^m \xi_j\log\frac{S_{t_j}}{S_{t_{j-1}}}\right)
+ =
+ \E\exp\left(-\sum_{j=1}^m\frac{\xi_j^2+i\xi_j}{2}
+                        (A_{t_j}-A_{t_{j-1}})\right).
+\end{equation}
+Here $i$ in the exponential denotes the imaginary unit. This is conditional Gaussian integration. The clock increments are bounded. Their multivariate Laplace transform is entire, so its restriction to the indicated product of curves determines it by the one-variable identity theorem applied one coordinate at a time. Equality of stock vector laws would give equality of clock vector laws, a contradiction. Bounded nonnegative Lipschitz functions separate probability laws, for instance by approximating indicators of closed sets with functions of distance.
+\end{proof}
+
+\section{Two Gaussian factors and an exact network}
+
+We first generate $m-1$ independent signs from $Z$. The issue for a continuous network is to make the signs enter volatility while keeping a common positive amplitude independent of them.
+
+\begin{lemma}\label{le:fold}
+For each integer $r\ge1$ there are piecewise linear ReLU functions $f_1,\ldots,f_r$ of a standard planar Gaussian $Z$ such that their signs are independent and fair, independent of
+\[
+ M=\min_{1\le j\le r}|f_j(Z)|.
+\]
+The law of $M$ has a density $p$ on $(0,\infty)$ with a continuous strictly increasing distribution function there and has no mass at zero.
+\end{lemma}
+\begin{proof}
+Start with $f_1(Z)=Z_2$ and replace $(Z_1,Z_2)$ by $(Z_1,|Z_2|)$. The angle is now uniform on $[0,\pi]$, independent of the radius and the discarded sign. Repeatedly rotate the current sector so its bisector is horizontal, record the signed second coordinate as the next $f_j$, and take its absolute value in the new vector. Reflection gives a uniform angle on the half sector, independent of each discarded sign and of the radius. These operations are affine maps and absolute values.
+
+After $j$ steps the sector width is $w_j=\pi/2^{j-1}$. If its angle is $\beta_j$ and the radius is $R$, the smallest recorded absolute coordinate is
+\[
+ R\sin(\min(\beta_j,w_j-\beta_j)).
+\]
+For $j=1$ this is the absolute second coordinate. Each new cut adds the distance to the bisector to the list whose minimum is being taken. Reflection retains the nearer old edge and the bisector as the two new edges, giving the same formula by induction. This proves independence. The last sine factor is strictly positive almost surely and independent of the radius, which has a positive density on $(0,\infty)$. Conditioning on the angle proves the density assertion.
+\end{proof}
+
+Take $r=m-1$ and let $F$ be the distribution function of $M$. For $a=(a_0,\ldots,a_N)$ on the unit sphere $\mathbb S^N$, partition $(0,\infty)$ into successive intervals of probabilities $a_i^2$ using $F$. Write their endpoints as $l_i,r_i$ with quantiles zero and one interpreted as $0,\infty$. Ignore empty intervals. For each nonempty interval let
+\begin{equation}\label{eq:height}
+ H_i=\min\{1/4,(M-l_i)^+,(r_i-M)^+\},
+\end{equation}
+omitting the last entry at $r_i=\infty$. Use $H_i=0$ on empty intervals. Almost surely just one height is positive. This selects the label $i$, and the common height is $h=\sum_i H_i\le M$. Take the first $m-1$ signs to be the recorded signs, and the last sign to be their product times $\sgn a_i$. At $-a$ all intervals and heights are unchanged, while the required parity reverses. Lemma~\ref{le:odd} applies to every antipodal pair.
+
+Here is the network implementation, which does not evaluate a discontinuous sign function. Minima, maxima, clipping and absolute values of finitely many affine inputs are ReLU operations. Clip $f_j$ to $[-h,h]$, obtaining $e_jh$ for $j<m$. For two signed inputs $x,y$ of magnitude $h$ the map
+\[
+                (x,y)\longmapsto\frac{|x+y|-|x-y|}{2}
+\]
+returns $h$ times the product of their signs. Use this operation repeatedly, including the input $\sum_i(\sgn a_i)H_i$, to obtain $e_mh$. The signs of the parameters are fixed weights. Clip each signed height to $[-\tau(s),\tau(s)]$ to produce its signed pulse, and for the label use height $\sum_i\gamma_i H_i$. Adding the translated pulses to one gives exactly $\sigma(t,Y_t)$. At arbitrary inputs the range bound holds since the tents have disjoint nonzero supports. During factor evolution all pulses are zero, and once they start the factor is constant. Unused gates may be padded with zeros. This proves the network assertions for every pair.
+
+
+\section{Matching additional path claims}
+
+\begin{lemma}\label{le:tv}
+The law of the labelled schedule $(i,h,e_1,\ldots,e_m)$ depends continuously on $a\in\mathbb S^N$ in total variation.
+\end{lemma}
+\begin{proof}
+Consider a label whose limiting cell is nonempty. Its left endpoint $l$ varies continuously, and its right endpoint $r$ varies continuously in the extended half-line. With $p$ from Lemma~\ref{le:fold}, the subprobability density of heights in $(0,1/4)$ in this cell is
+\begin{equation}\label{eq:density}
+ \ind_{\{2h<r-l\}}\big(p(l+h)+p(r-h)\big),
+\end{equation}
+omitting the second term when $r=\infty$. The rest is an atom at $1/4$ of mass $\int_{l+1/4}^{r-1/4}p(x)\dd x$ if the interval is nonempty, zero otherwise. Formula~\eqref{eq:density} converges in $L^1$ under convergence of the endpoints. For finite endpoints this follows from translation continuity in $L^1$ after extending $p$ by zero, and absolute continuity of the integral for the changing cutoff. When the right endpoint tends to infinity its contribution has integral bounded by a tail probability. The atomic mass is continuous as well. The parity is eventually fixed for each such label. For a cell that vanishes the entire mass is $a_i^2\to0$, independent of the possible change of parity. Summing over the finite labels and using independence of the first $m-1$ signs gives the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Let $P_a$ be the stock law for the network associated with $a$. Conditional on the schedule the log stock has the law of a Brownian motion at the deterministic clock $A$ minus $A/2$. The resulting probability kernel is Borel and independent of $a$ once the schedule is given. Total variation contracts under this kernel. Hence the map
+\[
+ a\longmapsto \left(\int \Psi_j\dd P_a-\int \Psi_j\dd P_{-a}\right)_{j=1}^N
+\]
+is continuous and odd. By Borsuk--Ulam it has a zero. When $N=0$ either point of $\mathbb S^0$ suffices. At this pair Lemma~\ref{le:odd} gives the rest of the theorem. For polynomially bounded claims as specified after the theorem, integrate first conditionally on the schedule. The resulting functions of the schedule are bounded since $A_1\le25/16$ and the Brownian absolute maximum up to that time has exponential moments of every order. The same argument applies.
+\end{proof}
+
+\section{Stock options, variance options and model risk}
+
+For deterministic $s<t$ use the idealized variance index
+\begin{equation}\label{eq:vix}
+ V_{s,t}^2=\frac{\E[A_t-A_s\mid\FF_s^S]}{t-s}.
+\end{equation}
+The definition uses continuous monitoring and the stock filtration. It makes no assertion about index discretization or publication rules.
+
+\begin{corollary}\label{co:vix}
+Take the models in Theorem~\ref{th:main} and any deterministic set of at most $k$ dates. Their joint laws agree for the stock and realized variance at those dates, all indices \eqref{eq:vix} whose endpoints lie in the set, and any finite family of conditional prices of integrable claims on those stock and variance observations, evaluated at dates in the set. In particular $k=2$ allows simultaneous calibration of all stock vanilla prices and all variance-index futures and options at inception for every window.
+\end{corollary}
+\begin{proof}
+Choose a block whose interior contains none of the dates. The coupling in Theorem~\ref{th:main}(ii) identifies the observed variables and the conditioning fields. The conditional expectations can therefore be taken equal almost surely. A price at inception is an expectation since the initial stock field is trivial.
+\end{proof}
+
+\begin{corollary}\label{co:limit}
+For the same calibrated pair and any $\eps>0$ there is a claim in $[0,1]$, Lipschitz in finitely many stock observations, whose two prices differ by at least $1-\eps$.
+\end{corollary}
+\begin{proof}
+Take disjoint compact subsets of the two disjoint full-measure sets from singularity, each of probability at least $1-\eps/2$ under its own law. They have positive uniform distance. By uniform equicontinuity on their union, a finite grid preserves at least half that distance between the projected sets. A clipped multiple of distance to the first projected set is zero there and one on the second. Its expectation gap is at least $1-\eps$.
+\end{proof}
+
+The last claim may require many dates. The claim at exactly $k+1$ dates in Theorem~\ref{th:main} has a strictly positive gap with no uniform size asserted. The model class allows the two factors to stop evolving after an initial period. Full ellipticity of the latent system, a prescribed small network, and calibration to a particular observed surface are separate restrictions. The common calibration data in this construction are chosen as part of the example.
+
+\begin{thebibliography}{9}
+\bibitem{CKT} C. Cuchiero, W. Khosrawi and J. Teichmann, A generative adversarial network approach to calibration of local stochastic volatility models, \href{https://arxiv.org/abs/2005.02505}{arXiv:2005.02505}.
+\bibitem{FWY} H. F\"ollmer, C.-T. Wu and M. Yor, On weak Brownian motions of arbitrary order, \emph{Ann. Inst. H. Poincar\'e Probab. Statist.} \textbf{36} (2000), 447--487.
+\bibitem{GS} P. Gierjatowicz, M. Sabat\'e-Vidales, D. \v Si\v ska, {\L}. Szpruch and \v Z. \v Zuri\v c, Robust pricing and hedging via neural SDEs, \href{https://arxiv.org/abs/2007.04154}{arXiv:2007.04154}.
+\bibitem{GLOW} I. Guo, G. Loeper, J. Ob{\l}\'oj and S. Wang, Joint modelling and calibration of SPX and VIX by optimal transport, \href{https://arxiv.org/abs/2004.02198}{arXiv:2004.02198}.
+\bibitem{MF} MathFinLib, \href{https://github.com/formal-applied-math/mathfinlib/blob/main/docs/open-problems.md}{Open problems in mathematical finance}, earlier survey, D50, accessed December 22, 2026.
+\bibitem{HR} A. Pinkus, A simple proof of the Hobby--Rice theorem, \emph{Proc. Amer. Math. Soc.} \textbf{60} (1976), 82--84.
+\end{thebibliography}
+\end{document}
